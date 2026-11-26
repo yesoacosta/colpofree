@@ -17,7 +17,6 @@
         .report-editor { background-color: #f9fafb; color: #1f2937; border-color: #e2e8f0; transition: border-color 0.2s ease-in-out, background-color 0.3s ease, color 0.3s ease; white-space: pre-wrap; }
         .report-editor:focus { border-color: #3b82f6; outline: none; background-color: #ffffff; }
         
-        /* Ajustes de contraste para Modo Oscuro */
         .dark body { background-color: #121212; color: #f8fafc; }
         .dark #app-container, .dark .bg-white { background-color: #1e293b; }
         .dark .patient-card { background-color: #334155; border-color: #475569; }
@@ -38,7 +37,7 @@
         .form-section-title { font-weight: 700; color: #2563eb; margin-bottom: 0.5rem; margin-top: 1rem; font-size: 1.1rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 0.25rem;}
         .dark .form-section-title { color: #60a5fa; border-color: #475569;}
         
-        .checkbox-label { display: flex; align-items: center; space-x: 2px; margin-bottom: 0.25rem; font-size: 0.95rem; cursor: pointer; color: #1f2937;}
+        .checkbox-label { display: flex; align-items: center; margin-bottom: 0.25rem; font-size: 0.95rem; cursor: pointer; color: #1f2937;}
         .dark .checkbox-label { color: #e2e8f0; }
         .checkbox-label input { margin-right: 0.5rem; width: 1.2rem; height: 1.2rem; }
     </style>
@@ -47,7 +46,7 @@
     
     <div id="app-container" class="bg-white rounded-3xl shadow-xl p-8 w-full max-w-7xl transition-colors duration-300">
         <div class="flex flex-col items-center justify-center mb-10 relative">
-            <button id="dark-mode-toggle" class="absolute top-0 right-0 p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors duration-300 rounded-full">
+            <button id="dark-mode-toggle" class="absolute top-0 right-0 p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors duration-300 rounded-full" title="Cambiar tema">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.618.752-3.831m11.234 11.455a9.71 9.71 0 0 1-3.69 1.636 9.707 9.707 0 0 1-4.041 0 9.72 9.72 0 0 1-3.69-1.636M2.25 10.5h18" /></svg>
             </button>
             <h1 class="text-4xl font-extrabold text-gray-900 mt-2 dark:text-white transition-colors duration-300">ColpoVision</h1>
@@ -56,10 +55,13 @@
 
         <!-- Lista de Pacientes -->
         <div id="patient-list-screen" class="space-y-6">
-            <div class="flex flex-col sm:flex-row justify-between items-center mb-6">
-                <h2 class="text-2xl font-bold text-gray-800 dark:text-white transition-colors duration-300 mb-4 sm:mb-0">Lista de Pacientes</h2>
-                <div class="relative w-full sm:w-auto">
-                    <input type="text" id="patient-search" placeholder="Buscar paciente..." class="w-full sm:w-64 p-3 pr-10 border-2 border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors duration-300">
+            <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-white transition-colors duration-300">Lista de Pacientes</h2>
+                <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+                    <button id="manage-facilities-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow transition-colors text-sm">
+                        🏥 Establecimientos
+                    </button>
+                    <input type="text" id="patient-search" placeholder="Buscar paciente..." class="w-full sm:w-64 p-2.5 pr-4 border-2 border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors duration-300">
                 </div>
             </div>
             <div id="patient-list" class="grid sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
@@ -73,6 +75,45 @@
             </div>
         </div>
 
+        <!-- Gestión de Perfiles de Establecimiento -->
+        <div id="facilities-screen" class="hidden space-y-6">
+            <div class="flex justify-between items-center border-b pb-3 dark:border-gray-600">
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-white">Perfiles de Establecimientos</h2>
+                <button id="back-from-facilities-btn" class="bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded-xl text-sm">← Volver a Pacientes</button>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-8">
+                <form id="facility-form" class="bg-gray-50 dark:bg-gray-800 p-6 rounded-2xl border dark:border-gray-600 space-y-4">
+                    <h3 class="text-lg font-bold text-gray-800 dark:text-gray-100">Guardar Nuevo Establecimiento</h3>
+                    <div>
+                        <label class="block text-gray-700 dark:text-gray-200 font-semibold mb-1">Nombre de la Clínica / Consultorio / Hospital</label>
+                        <input type="text" id="fac-name" required placeholder="Ej: Consultorio Centro / Clínica..." class="w-full p-3 border-2 border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 dark:text-gray-200 font-semibold mb-1">Dirección / Ubicación (Opcional)</label>
+                        <input type="text" id="fac-address" placeholder="Ej: Av. Libertador 450" class="w-full p-3 border-2 border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 dark:text-gray-200 font-semibold mb-1">Teléfono / Contacto (Opcional)</label>
+                        <input type="text" id="fac-phone" placeholder="Ej: Tel. 3564-000000" class="w-full p-3 border-2 border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 dark:text-gray-200 font-semibold mb-1">Logo del Establecimiento (Opcional)</label>
+                        <input type="file" id="fac-logo-input" accept="image/*" class="w-full p-2.5 border-2 border-gray-300 dark:border-gray-600 dark:bg-gray-700 rounded-xl file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:font-semibold file:bg-emerald-50 file:text-emerald-700 cursor-pointer">
+                        <img id="fac-logo-preview" class="mt-3 hidden h-20 object-contain rounded border border-gray-300 bg-white p-1">
+                    </div>
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl shadow transition-colors">
+                        Guardar Perfil de Establecimiento
+                    </button>
+                </form>
+
+                <div class="bg-gray-50 dark:bg-gray-800 p-6 rounded-2xl border dark:border-gray-600 space-y-4">
+                    <h3 class="text-lg font-bold text-gray-800 dark:text-gray-100">Establecimientos Guardados</h3>
+                    <div id="facilities-list" class="space-y-3 max-h-[450px] overflow-y-auto"></div>
+                </div>
+            </div>
+        </div>
+
         <!-- Formulario Paciente -->
         <div id="patient-form-screen" class="hidden">
             <h2 id="form-title" class="text-2xl font-bold text-gray-800 dark:text-white transition-colors duration-300 mb-6">Añadir Nueva Paciente</h2>
@@ -81,7 +122,26 @@
                 
                 <!-- Datos Personales -->
                 <div class="bg-gray-50 dark:bg-gray-800 p-6 rounded-2xl border dark:border-gray-600">
-                    <h3 class="text-lg font-bold text-gray-800 dark:text-gray-100 mb-4 border-b pb-2 dark:border-gray-600">1. Datos Personales</h3>
+                    <h3 class="text-lg font-bold text-gray-800 dark:text-gray-100 mb-4 border-b pb-2 dark:border-gray-600">1. Datos Personales y Establecimiento</h3>
+                    
+                    <!-- Selector rápido de Establecimiento -->
+                    <div class="mb-4 p-4 rounded-xl bg-blue-50/70 dark:bg-slate-700/70 border border-blue-200 dark:border-slate-500">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                            <label class="block text-gray-800 dark:text-gray-100 font-bold">Establecimiento / Centro de Atención</label>
+                            <button type="button" id="quick-add-facility-btn" class="text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:underline self-start sm:self-auto">+ Crear nuevo establecimiento</button>
+                        </div>
+                        <select id="patient-facility-select" class="w-full p-3 border-2 border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-xl">
+                            <option value="">-- Sin establecimiento (formato clásico / logo manual) --</option>
+                        </select>
+                        <div id="selected-facility-badge" class="mt-3 hidden flex items-center gap-3 p-2.5 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600">
+                            <img id="selected-facility-logo" class="h-12 w-12 object-contain rounded bg-white">
+                            <div class="text-sm">
+                                <p id="selected-facility-name" class="font-bold text-gray-800 dark:text-white"></p>
+                                <p id="selected-facility-meta" class="text-xs text-gray-500 dark:text-gray-300"></p>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-gray-700 dark:text-gray-200 font-semibold mb-2">Nombre de la Paciente</label>
@@ -112,8 +172,8 @@
                         <img id="image-preview" class="mt-4 hidden w-full max-h-64 object-contain rounded-xl border border-gray-300">
                     </div>
                     <div class="mt-6 border-t dark:border-gray-600 pt-4">
-                        <label class="block text-gray-700 dark:text-gray-200 font-semibold mb-2">Logo del Establecimiento / Clínica (Opcional)</label>
-                        <p class="text-xs text-gray-500 mb-2 dark:text-gray-400">Si subes un logo, aparecerá en el margen superior izquierdo del PDF.</p>
+                        <label class="block text-gray-700 dark:text-gray-200 font-semibold mb-2">Logo Puntual del Establecimiento (Opcional si ya elegiste un perfil)</label>
+                        <p class="text-xs text-gray-500 mb-2 dark:text-gray-400">Si seleccionaste un perfil arriba, se usará ese logo automáticamente. Puedes subir uno aquí solo para un caso puntual.</p>
                         <input type="file" id="logo-image" accept="image/*" class="w-full p-3 border-2 border-gray-300 dark:border-gray-600 dark:bg-gray-700 rounded-xl file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:font-semibold file:bg-green-50 file:text-green-700 cursor-pointer">
                         <img id="logo-preview" class="mt-4 hidden h-20 object-contain rounded border border-gray-300 bg-white">
                     </div>
@@ -141,8 +201,37 @@
             <h2 class="text-3xl font-bold text-gray-800 dark:text-white mb-2">Evaluación y Reporte</h2>
             
             <div class="grid lg:grid-cols-2 gap-8">
-                <!-- Columna Izquierda: Formulario Estructurado IFCPC 2011 -->
+                <!-- Columna Izquierda: Plantillas Rápidas + Formulario Estructurado IFCPC -->
                 <div class="bg-gray-50 dark:bg-gray-800 p-6 rounded-2xl border border-gray-200 dark:border-gray-600 shadow-inner h-[800px] overflow-y-auto">
+                    
+                    <!-- Barra de Plantillas Rápidas -->
+                    <div class="mb-5 p-4 rounded-xl bg-indigo-50 dark:bg-slate-700 border border-indigo-200 dark:border-slate-500">
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="text-sm font-bold text-indigo-900 dark:text-indigo-200 uppercase tracking-wide">⚡ Plantillas Rápidas</h4>
+                            <button type="button" id="save-custom-template-btn" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-1 px-2.5 rounded-lg transition-colors">
+                                + Guardar actual
+                            </button>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <select id="template-select" class="flex-1 p-2 rounded-lg border border-indigo-200 dark:border-gray-600 dark:bg-gray-800 dark:text-white text-sm">
+                                <option value="">Seleccionar plantilla rápida...</option>
+                                <optgroup label="Plantillas Clínicas Base">
+                                    <option value="preset_normal">Hallazgos colposcópicos normales</option>
+                                    <option value="preset_cervicitis">Cervicitis / Inflamación leve</option>
+                                    <option value="preset_lsil">Lesión de bajo grado (Grado 1 / NIC 1)</option>
+                                    <option value="preset_hsil">Lesión de alto grado (Grado 2 / NIC 2-3)</option>
+                                </optgroup>
+                                <optgroup id="custom-templates-group" label="Mis Plantillas Guardadas"></optgroup>
+                            </select>
+                            <button type="button" id="apply-template-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg text-sm transition-colors">
+                                Aplicar
+                            </button>
+                            <button type="button" id="delete-template-btn" class="bg-red-100 hover:bg-red-200 text-red-700 dark:bg-red-900/50 dark:text-red-300 font-semibold py-2 px-3 rounded-lg text-sm transition-colors" title="Eliminar plantilla personalizada seleccionada">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+
                     <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4 border-b pb-2 dark:border-gray-600">Hallazgos Clínicos (IFCPC)</h3>
                     
                     <div class="form-section-title">Evaluación General</div>
@@ -182,7 +271,6 @@
                     <label class="checkbox-label"><input type="checkbox" class="clin-finding" value="Áreas yodonegativas (Schiller +)"> Áreas yodonegativas (Schiller +)</label>
                     <label class="checkbox-label"><input type="checkbox" class="clin-finding" value="Vasos atípicos"> Vasos atípicos</label>
 
-                    <!-- SECCIÓN: Hallazgos Varios -->
                     <div class="form-section-title">Hallazgos Varios</div>
                     <label class="checkbox-label"><input type="checkbox" class="clin-finding" value="Condiloma"> Condiloma</label>
                     <label class="checkbox-label"><input type="checkbox" class="clin-finding" value="Pólipo Exocervical"> Pólipo Exocervical</label>
@@ -219,7 +307,7 @@
                     </div>
                     
                     <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-100 border-b pb-1 mt-4 dark:border-gray-600">Texto Final del Informe (Editable)</h3>
-                    <div id="report-editor" contenteditable="true" class="report-editor h-[300px] overflow-y-auto p-4 rounded-xl border-2" data-placeholder="Usa el formulario de la izquierda y haz clic en 'Generar Texto' o escribe directamente aquí..."></div>
+                    <div id="report-editor" contenteditable="true" class="report-editor h-[300px] overflow-y-auto p-4 rounded-xl border-2" data-placeholder="Usa el formulario o una plantilla rápida y haz clic en 'Generar Texto' o escribe directamente aquí..."></div>
                 </div>
             </div>
             
@@ -257,7 +345,8 @@
             var screens = {
                 list: document.getElementById('patient-list-screen'),
                 form: document.getElementById('patient-form-screen'),
-                report: document.getElementById('report-screen')
+                report: document.getElementById('report-screen'),
+                facilities: document.getElementById('facilities-screen')
             };
             
             var patientListEl = document.getElementById('patient-list');
@@ -289,12 +378,67 @@
             var darkModeToggle = document.getElementById('dark-mode-toggle');
             var generateTextBtn = document.getElementById('generate-text-btn');
 
+            // Establecimientos
+            var manageFacilitiesBtn = document.getElementById('manage-facilities-btn');
+            var quickAddFacilityBtn = document.getElementById('quick-add-facility-btn');
+            var backFromFacilitiesBtn = document.getElementById('back-from-facilities-btn');
+            var facilityForm = document.getElementById('facility-form');
+            var facLogoInput = document.getElementById('fac-logo-input');
+            var facLogoPreview = document.getElementById('fac-logo-preview');
+            var facilitiesListEl = document.getElementById('facilities-list');
+            var patientFacilitySelect = document.getElementById('patient-facility-select');
+            var selectedFacilityBadge = document.getElementById('selected-facility-badge');
+            var selectedFacilityLogo = document.getElementById('selected-facility-logo');
+            var selectedFacilityName = document.getElementById('selected-facility-name');
+            var selectedFacilityMeta = document.getElementById('selected-facility-meta');
+
+            // Plantillas rápidas
+            var templateSelect = document.getElementById('template-select');
+            var customTemplatesGroup = document.getElementById('custom-templates-group');
+            var applyTemplateBtn = document.getElementById('apply-template-btn');
+            var saveCustomTemplateBtn = document.getElementById('save-custom-template-btn');
+            var deleteTemplateBtn = document.getElementById('delete-template-btn');
+
             var stream;
             var patients = [];
+            var facilities = [];
+            var customTemplates = [];
             var currentPatientId = null;
             var currentImageBase64 = null;
             var currentLogoBase64 = null;
             var currentSignatureBase64 = null;
+            var currentFacLogoBase64 = null;
+
+            var presetTemplates = {
+                preset_normal: {
+                    visibilidad: "Completamente visible",
+                    zt: "Tipo 1",
+                    findings: ["Epitelio escamoso maduro"],
+                    diag: "Hallazgos colposcópicos normales",
+                    text: "EVALUACIÓN GENERAL:\n- Unión Escamocolumnar (UEC): Completamente visible\n- Zona de Transformación: Tipo 1\n\nOBSERVACIONES Y HALLAZGOS COLPOSCÓPICOS:\n- Epitelio escamoso maduro\n\nIMPRESIÓN DIAGNÓSTICA:\n- Hallazgos colposcópicos normales\n"
+                },
+                preset_cervicitis: {
+                    visibilidad: "Completamente visible",
+                    zt: "Tipo 1",
+                    findings: ["Epitelio escamoso maduro", "Inflamación / Cervicitis"],
+                    diag: "Inflamación o infección",
+                    text: "EVALUACIÓN GENERAL:\n- Unión Escamocolumnar (UEC): Completamente visible\n- Zona de Transformación: Tipo 1\n\nOBSERVACIONES Y HALLAZGOS COLPOSCÓPICOS:\n- Epitelio escamoso maduro\n- Inflamación / Cervicitis\n\nIMPRESIÓN DIAGNÓSTICA:\n- Inflamación o infección\n"
+                },
+                preset_lsil: {
+                    visibilidad: "Completamente visible",
+                    zt: "Tipo 1",
+                    findings: ["Epitelio acetoblanco delgado", "Borde irregular"],
+                    diag: "NIC de bajo grado (NIC 1)",
+                    text: "EVALUACIÓN GENERAL:\n- Unión Escamocolumnar (UEC): Completamente visible\n- Zona de Transformación: Tipo 1\n\nOBSERVACIONES Y HALLAZGOS COLPOSCÓPICOS:\n- Epitelio acetoblanco delgado\n- Borde irregular\n\nIMPRESIÓN DIAGNÓSTICA:\n- NIC de bajo grado (NIC 1)\n"
+                },
+                preset_hsil: {
+                    visibilidad: "Parcialmente visible",
+                    zt: "Tipo 2",
+                    findings: ["Epitelio acetoblanco denso", "Bordes delimitados / Signo del límite", "Se realiza toma de Biopsia"],
+                    diag: "NIC de alto grado (NIC 2 / NIC 3)",
+                    text: "EVALUACIÓN GENERAL:\n- Unión Escamocolumnar (UEC): Parcialmente visible\n- Zona de Transformación: Tipo 2\n\nOBSERVACIONES Y HALLAZGOS COLPOSCÓPICOS:\n- Epitelio acetoblanco denso\n- Bordes delimitados / Signo del límite\n- Se realiza toma de Biopsia\n\nIMPRESIÓN DIAGNÓSTICA:\n- NIC de alto grado (NIC 2 / NIC 3)\n"
+                }
+            };
 
             var generateId = function() { return new Date().getTime().toString() + Math.random().toString(16).substring(2); };
 
@@ -302,6 +446,18 @@
             function loadPatients() {
                 var storedPatients = localStorage.getItem('colpovision-patients'); 
                 if (storedPatients) { try { patients = JSON.parse(storedPatients); } catch(e) { patients = []; } }
+            }
+
+            function saveFacilities() { localStorage.setItem('colpovision-facilities', JSON.stringify(facilities)); }
+            function loadFacilities() {
+                var stored = localStorage.getItem('colpovision-facilities');
+                if (stored) { try { facilities = JSON.parse(stored); } catch(e) { facilities = []; } }
+            }
+
+            function saveCustomTemplates() { localStorage.setItem('colpovision-custom-templates', JSON.stringify(customTemplates)); }
+            function loadCustomTemplates() {
+                var stored = localStorage.getItem('colpovision-custom-templates');
+                if (stored) { try { customTemplates = JSON.parse(stored); } catch(e) { customTemplates = []; } }
             }
             
             darkModeToggle.addEventListener('click', () => {
@@ -315,17 +471,240 @@
 
             function showScreen(screen) { Object.values(screens).forEach(s => s.classList.add('hidden')); screen.classList.remove('hidden'); }
 
+            // Renderizar select de establecimientos en formulario de paciente
+            function populateFacilitySelect(selectedId = '') {
+                patientFacilitySelect.innerHTML = '<option value="">-- Sin establecimiento (formato clásico / logo manual) --</option>';
+                facilities.forEach(fac => {
+                    var opt = document.createElement('option');
+                    opt.value = fac.id;
+                    opt.textContent = fac.name;
+                    if (fac.id === selectedId) opt.selected = true;
+                    patientFacilitySelect.appendChild(opt);
+                });
+                updateSelectedFacilityBadge();
+            }
+
+            function updateSelectedFacilityBadge() {
+                var facId = patientFacilitySelect.value;
+                var fac = facilities.find(f => f.id === facId);
+                if (fac) {
+                    selectedFacilityBadge.classList.remove('hidden');
+                    selectedFacilityName.textContent = fac.name;
+                    var metaParts = [];
+                    if (fac.address) metaParts.push(fac.address);
+                    if (fac.phone) metaParts.push(fac.phone);
+                    selectedFacilityMeta.textContent = metaParts.length > 0 ? metaParts.join(' · ') : 'Perfil guardado';
+                    if (fac.logoBase64) {
+                        selectedFacilityLogo.src = `data:image/png;base64,${fac.logoBase64}`;
+                        selectedFacilityLogo.classList.remove('hidden');
+                    } else {
+                        selectedFacilityLogo.classList.add('hidden');
+                    }
+                } else {
+                    selectedFacilityBadge.classList.add('hidden');
+                }
+            }
+
+            patientFacilitySelect.addEventListener('change', updateSelectedFacilityBadge);
+
+            function renderFacilitiesList() {
+                facilitiesListEl.innerHTML = '';
+                if (facilities.length === 0) {
+                    facilitiesListEl.innerHTML = '<p class="text-sm text-gray-500 dark:text-gray-400 italic">Aún no guardaste ningún establecimiento.</p>';
+                    return;
+                }
+                facilities.forEach(fac => {
+                    var item = document.createElement('div');
+                    item.className = 'flex items-center justify-between p-3 rounded-xl bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600';
+                    var logoHtml = fac.logoBase64 
+                        ? `<img src="data:image/png;base64,${fac.logoBase64}" class="h-12 w-12 object-contain rounded bg-white border p-0.5">` 
+                        : `<div class="h-12 w-12 rounded bg-gray-100 dark:bg-gray-600 flex items-center justify-center text-xs text-gray-400">Sin logo</div>`;
+                    item.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            ${logoHtml}
+                            <div>
+                                <p class="font-bold text-gray-800 dark:text-white">${fac.name}</p>
+                                <p class="text-xs text-gray-500 dark:text-gray-300">${[fac.address, fac.phone].filter(Boolean).join(' · ') || 'Sin datos adicionales'}</p>
+                            </div>
+                        </div>
+                        <button type="button" class="delete-fac-btn text-red-500 hover:bg-red-50 dark:hover:bg-red-900/40 p-2 rounded-lg text-sm" data-id="${fac.id}" title="Eliminar establecimiento">🗑️</button>
+                    `;
+                    facilitiesListEl.appendChild(item);
+                });
+            }
+
+            manageFacilitiesBtn.addEventListener('click', () => {
+                renderFacilitiesList();
+                showScreen(screens.facilities);
+            });
+
+            quickAddFacilityBtn.addEventListener('click', () => {
+                renderFacilitiesList();
+                showScreen(screens.facilities);
+            });
+
+            backFromFacilitiesBtn.addEventListener('click', () => {
+                populateFacilitySelect(patientFacilitySelect.value);
+                if (document.getElementById('patient-id').value || document.getElementById('name').value) {
+                    showScreen(screens.form);
+                } else {
+                    renderPatientList();
+                    showScreen(screens.list);
+                }
+            });
+
+            facLogoInput.addEventListener('change', (e) => {
+                if (e.target.files[0]) compressImage(e.target.files[0], (dataUrl) => {
+                    facLogoPreview.src = dataUrl;
+                    facLogoPreview.classList.remove('hidden');
+                    currentFacLogoBase64 = dataUrl.split(',')[1];
+                }, 500);
+            });
+
+            facilityForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                var name = document.getElementById('fac-name').value.trim();
+                if (!name) return;
+                var newFac = {
+                    id: generateId(),
+                    name: name,
+                    address: document.getElementById('fac-address').value.trim(),
+                    phone: document.getElementById('fac-phone').value.trim(),
+                    logoBase64: currentFacLogoBase64 || null
+                };
+                facilities.push(newFac);
+                saveFacilities();
+                facilityForm.reset();
+                facLogoPreview.src = '';
+                facLogoPreview.classList.add('hidden');
+                currentFacLogoBase64 = null;
+                renderFacilitiesList();
+                populateFacilitySelect(newFac.id);
+                showModal('Guardado', `El establecimiento "${name}" quedó guardado para usarlo con un clic.`);
+            });
+
+            facilitiesListEl.addEventListener('click', (e) => {
+                var btn = e.target.closest('.delete-fac-btn');
+                if (!btn) return;
+                var id = btn.dataset.id;
+                if (confirm('¿Eliminar este perfil de establecimiento?')) {
+                    facilities = facilities.filter(f => f.id !== id);
+                    saveFacilities();
+                    renderFacilitiesList();
+                    populateFacilitySelect(patientFacilitySelect.value === id ? '' : patientFacilitySelect.value);
+                }
+            });
+
+            // Plantillas rápidas
+            function populateCustomTemplates() {
+                customTemplatesGroup.innerHTML = '';
+                customTemplates.forEach(tpl => {
+                    var opt = document.createElement('option');
+                    opt.value = 'custom_' + tpl.id;
+                    opt.textContent = tpl.name;
+                    customTemplatesGroup.appendChild(opt);
+                });
+            }
+
+            function buildGeneratedText() {
+                var visibilidad = document.getElementById('eval-visibilidad').value;
+                var zt = document.getElementById('eval-zt').value;
+                var diag = document.getElementById('eval-diag').value;
+                var hallazgos = [];
+                document.querySelectorAll('.clin-finding:checked').forEach(cb => hallazgos.push(cb.value));
+
+                var text = "EVALUACIÓN GENERAL:\n";
+                if (visibilidad) text += `- Unión Escamocolumnar (UEC): ${visibilidad}\n`;
+                if (zt) text += `- Zona de Transformación: ${zt}\n`;
+                text += "\nOBSERVACIONES Y HALLAZGOS COLPOSCÓPICOS:\n";
+                if (hallazgos.length > 0) {
+                    hallazgos.forEach(h => text += `- ${h}\n`);
+                } else {
+                    text += "- Sin hallazgos específicos seleccionados.\n";
+                }
+                text += "\nIMPRESIÓN DIAGNÓSTICA:\n";
+                text += `- ${diag || 'Pendiente'}\n`;
+                return text;
+            }
+
+            applyTemplateBtn.addEventListener('click', () => {
+                var val = templateSelect.value;
+                if (!val) {
+                    showModal('Aviso', 'Selecciona una plantilla de la lista primero.');
+                    return;
+                }
+                var tpl = null;
+                if (presetTemplates[val]) {
+                    tpl = presetTemplates[val];
+                } else if (val.startsWith('custom_')) {
+                    var cid = val.replace('custom_', '');
+                    tpl = customTemplates.find(t => t.id === cid);
+                }
+                if (!tpl) return;
+
+                document.getElementById('eval-visibilidad').value = tpl.visibilidad || "";
+                document.getElementById('eval-zt').value = tpl.zt || "";
+                document.getElementById('eval-diag').value = tpl.diag || "";
+
+                var selectedSet = new Set(tpl.findings || []);
+                document.querySelectorAll('.clin-finding').forEach(cb => {
+                    cb.checked = selectedSet.has(cb.value);
+                });
+
+                reportEditor.innerText = tpl.text || buildGeneratedText();
+            });
+
+            saveCustomTemplateBtn.addEventListener('click', () => {
+                var name = prompt('Nombre para esta plantilla rápida (ej: Control normal con ectopia):');
+                if (!name || !name.trim()) return;
+                var findings = [];
+                document.querySelectorAll('.clin-finding:checked').forEach(cb => findings.push(cb.value));
+                var currentText = reportEditor.innerText.trim();
+                var tpl = {
+                    id: generateId(),
+                    name: name.trim(),
+                    visibilidad: document.getElementById('eval-visibilidad').value,
+                    zt: document.getElementById('eval-zt').value,
+                    diag: document.getElementById('eval-diag').value,
+                    findings: findings,
+                    text: currentText && currentText !== "Utilice el formulario para redactar el informe." ? reportEditor.innerText : buildGeneratedText()
+                };
+                customTemplates.push(tpl);
+                saveCustomTemplates();
+                populateCustomTemplates();
+                templateSelect.value = 'custom_' + tpl.id;
+                showModal('Plantilla guardada', `Se guardó "${tpl.name}". Podrás aplicarla con un clic en futuras evaluaciones.`);
+            });
+
+            deleteTemplateBtn.addEventListener('click', () => {
+                var val = templateSelect.value;
+                if (!val || !val.startsWith('custom_')) {
+                    showModal('Aviso', 'Solo puedes eliminar plantillas personalizadas creadas por ti.');
+                    return;
+                }
+                var cid = val.replace('custom_', '');
+                if (confirm('¿Eliminar esta plantilla personalizada?')) {
+                    customTemplates = customTemplates.filter(t => t.id !== cid);
+                    saveCustomTemplates();
+                    populateCustomTemplates();
+                    templateSelect.value = '';
+                }
+            });
+
             function renderPatientList(filterText = '') {
                 patientListEl.innerHTML = '';
                 var filteredPatients = patients.filter(p => p.name.toLowerCase().includes(filterText.toLowerCase()));
                 if (filteredPatients.length === 0) { patientListEl.innerHTML = `<p class="text-center text-gray-500 italic md:col-span-3 dark:text-gray-400">No hay pacientes coincidentes.</p>`; }
                 filteredPatients.forEach(function(patient) {
+                    var fac = facilities.find(f => f.id === patient.facilityId);
+                    var facTag = fac ? `<span class="inline-block mt-2 text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">${fac.name}</span>` : '';
                     var card = document.createElement('div');
                     card.className = 'patient-card p-6 rounded-xl shadow border dark:border-gray-600 flex flex-col justify-between';
                     card.innerHTML = `
                         <div>
                             <p class="font-bold text-lg text-blue-800 dark:text-blue-300">${patient.name}</p>
                             <p class="text-sm text-gray-500 mt-1 dark:text-gray-400">Edad: ${patient.age} años</p>
+                            ${facTag}
                         </div>
                         <div class="flex space-x-2 mt-4 self-end">
                             <button class="view-btn text-blue-600 p-2 rounded-full hover:bg-blue-50 dark:hover:bg-blue-900" data-id="${patient.id}">👁️ Ver/Editar</button>
@@ -344,6 +723,7 @@
                 signaturePreview.src = ''; signaturePreview.classList.add('hidden');
                 document.getElementById('analyze-btn').parentElement.classList.add('hidden');
                 currentImageBase64 = null; currentLogoBase64 = null; currentSignatureBase64 = null;
+                populateFacilitySelect('');
                 showScreen(screens.form);
             });
             cancelFormBtn.addEventListener('click', () => showScreen(screens.list));
@@ -404,7 +784,7 @@
                 canvasCapture.width = videoStream.videoWidth; canvasCapture.height = videoStream.videoHeight;
                 canvasCapture.getContext('2d').drawImage(videoStream, 0, 0);
                 var dataUrl = canvasCapture.toDataURL('image/jpeg', 0.8);
-                imagePreview.src = dataUrl; imagePreview.classList.add('hidden'); // Fix variable reference
+                imagePreview.src = dataUrl;
                 imagePreview.classList.remove('hidden');
                 currentImageBase64 = dataUrl.split(',')[1]; document.getElementById('analyze-btn').parentElement.classList.remove('hidden');
                 closeCameraBtn.click();
@@ -416,8 +796,12 @@
                 var id = document.getElementById('patient-id').value || generateId();
                 var existing = patients.find(p => p.id === id) || {};
                 var newPatient = { 
-                    id: id, name: document.getElementById('name').value, age: document.getElementById('age').value, 
-                    socialSecurity: document.getElementById('social-security').value, medicalHistory: document.getElementById('medical-history').value, 
+                    id: id,
+                    facilityId: patientFacilitySelect.value || "",
+                    name: document.getElementById('name').value,
+                    age: document.getElementById('age').value, 
+                    socialSecurity: document.getElementById('social-security').value,
+                    medicalHistory: document.getElementById('medical-history').value, 
                     imageBase64: currentImageBase64 || existing.imageBase64, 
                     logoBase64: currentLogoBase64 || existing.logoBase64,
                     signatureImageBase64: currentSignatureBase64 || existing.signatureImageBase64,
@@ -440,6 +824,7 @@
                     document.getElementById('patient-id').value = patient.id; document.getElementById('name').value = patient.name;
                     document.getElementById('age').value = patient.age; document.getElementById('social-security').value = patient.socialSecurity;
                     document.getElementById('medical-history').value = patient.medicalHistory;
+                    populateFacilitySelect(patient.facilityId || '');
                     
                     if (patient.imageBase64) { imagePreview.src = `data:image/jpeg;base64,${patient.imageBase64}`; imagePreview.classList.remove('hidden'); document.getElementById('analyze-btn').parentElement.classList.remove('hidden'); } else { imagePreview.classList.add('hidden'); document.getElementById('analyze-btn').parentElement.classList.add('hidden'); }
                     if (patient.logoBase64) { logoPreview.src = `data:image/png;base64,${patient.logoBase64}`; logoPreview.classList.remove('hidden'); } else { logoPreview.classList.add('hidden'); }
@@ -456,21 +841,7 @@
             });
 
             generateTextBtn.addEventListener('click', () => {
-                var visibilidad = document.getElementById('eval-visibilidad').value;
-                var zt = document.getElementById('eval-zt').value;
-                var diag = document.getElementById('eval-diag').value;
-                
-                var hallazgos = []; document.querySelectorAll('.clin-finding:checked').forEach(cb => hallazgos.push(cb.value));
-
-                var text = "EVALUACIÓN GENERAL:\n";
-                if(visibilidad) text += `- Unión Escamocolumnar (UEC): ${visibilidad}\n`;
-                if(zt) text += `- Zona de Transformación: ${zt}\n`;
-                text += "\nOBSERVACIONES Y HALLAZGOS COLPOSCÓPICOS:\n";
-                if (hallazgos.length > 0) { hallazgos.forEach(h => text += `- ${h}\n`); } else { text += "- Sin hallazgos específicos seleccionados.\n"; }
-                text += "\nIMPRESIÓN DIAGNÓSTICA:\n";
-                text += `- ${diag || 'Pendiente'}\n`;
-                
-                reportEditor.innerText = text;
+                reportEditor.innerText = buildGeneratedText();
             });
 
             analyzeBtn.addEventListener('click', () => {
@@ -498,7 +869,6 @@
                 showScreen(screens.list);
             }); 
             
-            // Generador PDF - Proporciones reales de la foto corregidas automáticamente
             exportPdfBtn.addEventListener('click', () => {
                 var jsPDF = window.jspdf.jsPDF;
                 var patient = patients.find(p => p.id === currentPatientId);
@@ -509,10 +879,13 @@
                 var doc = new jsPDF();
                 var pageWidth = doc.internal.pageSize.getWidth();
                 var margin = 20; var currentY = 20;
+
+                var fac = facilities.find(f => f.id === patient.facilityId);
+                var activeLogo = (fac && fac.logoBase64) || patient.logoBase64;
                 
-                if (patient.logoBase64) {
-                    try { doc.addImage(`data:image/png;base64,${patient.logoBase64}`, 'PNG', margin, currentY - 5, 30, 30, undefined, 'FAST'); } 
-                    catch(e) { doc.addImage(`data:image/jpeg;base64,${patient.logoBase64}`, 'JPEG', margin, currentY - 5, 30, 30, undefined, 'FAST'); }
+                if (activeLogo) {
+                    try { doc.addImage(`data:image/png;base64,${activeLogo}`, 'PNG', margin, currentY - 5, 30, 30, undefined, 'FAST'); } 
+                    catch(e) { doc.addImage(`data:image/jpeg;base64,${activeLogo}`, 'JPEG', margin, currentY - 5, 30, 30, undefined, 'FAST'); }
                 }
                 
                 doc.setFont('Helvetica-Bold'); doc.setFontSize(22); doc.setTextColor(30, 41, 59);
@@ -520,7 +893,14 @@
 
                 doc.setFont('Helvetica'); doc.setFontSize(11); doc.setTextColor(100, 116, 139);
                 doc.text('Ginecología y Colposcopia | M.P: 33210 - M.E: 16665', pageWidth / 2, currentY, { align: 'center' }); currentY += 6;
-                doc.text('San Francisco, Córdoba', pageWidth / 2, currentY, { align: 'center' }); currentY += 12;
+
+                if (fac) {
+                    var facLine = fac.name + (fac.address ? ` - ${fac.address}` : '') + (fac.phone ? ` (${fac.phone})` : '');
+                    doc.text(facLine, pageWidth / 2, currentY, { align: 'center' }); currentY += 6;
+                } else {
+                    doc.text('San Francisco, Córdoba', pageWidth / 2, currentY, { align: 'center' }); currentY += 6;
+                }
+                currentY += 6;
 
                 doc.setFont('Helvetica-Bold'); doc.setFontSize(18); doc.setTextColor(30, 41, 59);
                 doc.text('INFORME COLPOSCÓPICO', pageWidth / 2, currentY, { align: 'center' }); currentY += 10;
@@ -539,12 +919,11 @@
                 var histLines = doc.splitTextToSize(`Historial: ${patient.medicalHistory || 'N/A'}`, (pageWidth/2) - margin);
                 doc.text(histLines, margin, currentY);
 
-                // CÁLCULO PROPORCIONAL EXACTO PARA QUE LA FOTO NUNCA SE DEFORME
                 if (patient.imageBase64) {
                     var imgData = "data:image/jpeg;base64," + patient.imageBase64;
                     var imgProps = doc.getImageProperties(imgData);
-                    var imgWidth = 65; // Ancho fijo en milímetros para el PDF
-                    var imgHeight = (imgProps.height * imgWidth) / imgProps.width; // Altura calculada proporcionalmente
+                    var imgWidth = 65; 
+                    var imgHeight = (imgProps.height * imgWidth) / imgProps.width; 
                     
                     var photoX = pageWidth - margin - imgWidth; 
                     var photosY = dataStartY; 
@@ -585,7 +964,11 @@
                 });
             }
 
-            loadPatients(); renderPatientList();
+            loadPatients();
+            loadFacilities();
+            loadCustomTemplates();
+            populateCustomTemplates();
+            renderPatientList();
         });
     </script>
 </body>
